@@ -6,7 +6,7 @@
   "dev": "vite",
   "build": "vite build",
   "start": "node server.mjs",
-  "test": "node test-community.mjs"
+  "test": "node test-vercel.mjs && node test-community.mjs"
  },
  "dependencies": {
   "lucide-react": "^1.92.0",

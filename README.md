@@ -12,7 +12,7 @@ Un hébergement de fichiers seuls marche aussi : sans `/api/etat`, les formulair
 
 ### Vercel
 
-Importer le dépôt : `vercel.json` contient tous les réglages. Les variables du tableau se remplissent dans *Settings → Environment Variables*, puis il faut relancer un déploiement. Vercel ne garde pas de fichier SQLite : les formulaires y restent masqués (`public/etat.json`). Sans `VITE_SITE_URL`, l’adresse de production de Vercel sert à l’image de partage.
+Importer le dépôt : `vercel.json` contient tous les réglages. Les variables du tableau se remplissent dans *Settings → Environment Variables*, puis il faut relancer un déploiement. Les formulaires enregistrent dans une base Turso (`api/`, `depot.mjs`) : remplir `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`, sans préfixe `VITE_` pour qu’ils restent secrets. Les tables `maracana_candidatures` et `maracana_retours` sont créées au premier envoi. Sans ces variables, les formulaires restent masqués. Sans `VITE_SITE_URL`, l’adresse de production de Vercel sert à l’image de partage.
 
 | Variable | Effet |
 | --- | --- |
@@ -44,7 +44,7 @@ DELETE FROM candidatures WHERE created_at < datetime('now', '-12 months');
 - `python polices.py` : polices WOFF2 réduites au latin (fonttools et brotli).
 - `python geo.py` : carte de Babi (`babi.json`) depuis les données OpenStreetMap du projet `Abidjan_OpenWorld`. Port-Bouët, la côte et les ponts sont tracés à la main.
 - `python clips.py` : vidéos, depuis `build/trailer/quartiers01/master.avi`.
-- `npm test` : formulaires, carte et serveur, sur une base temporaire.
+- `npm test` : API Vercel sur une fausse base Turso, puis formulaires, carte et serveur, sur une base temporaire.
 - `node mesure.mjs [passages] adresse [autre adresse]` : fluidité sur un téléphone lent simulé, en médianes. Deux adresses pour comparer deux versions.
 - `node check.mjs [adresse] [dossier]` : navigation en français et en anglais à 375, 768 et 1440 px, sur un serveur déjà lancé.
 
