@@ -1,0 +1,45 @@
+# Maracan’a ’27 · site alpha
+
+Node.js 22.19 ou ultérieur (node:sqlite). Depuis `site/` : `npm ci`, puis `npm run dev -- --host 127.0.0.1 --port 5189`. Sous Windows, `Lancer-Maracana.cmd` fait la même chose.
+
+## Mise en ligne
+
+1. Copier `.env.example` vers `.env.local` et remplir ce qui est connu. Tout ce qui est vide reste masqué.
+2. `npm run build`, puis `npm start` : `server.mjs` sert `dist` et les deux formulaires. Réglages : `PORT` (8080), `HOST` (127.0.0.1), `MARACANA_DB` (base), `MARACANA_PROXY=1` derrière un proxy de confiance (limite d’envois par visiteur).
+3. Prévoir HTTPS, un disque persistant privé et des sauvegardes de la base. Ne jamais servir la base avec les fichiers publics.
+
+Un hébergement de fichiers seuls marche aussi : sans `/api/etat`, les formulaires disparaissent.
+
+| Variable | Effet |
+| --- | --- |
+| `VITE_ITCH_URL`, `VITE_LITE_URL`, `VITE_APK_URL` | « Jouer » ouvre la version adaptée à l’appareil. Sans lien, le bouton mène à la carte de joueur. |
+| `VITE_SITE_URL` | Adresse complète du site, nécessaire à l’image de partage (WhatsApp, TikTok). |
+| `VITE_CONTACT`, `VITE_CONSERVATION_MOIS` | Contact et durée de conservation. Les deux sont nécessaires pour afficher la page de confidentialité et les candidatures. |
+| `VITE_TELEGRAM_URL`, `VITE_TIKTOK_URL`… | Réseaux ouverts. |
+
+Les actualités se remplissent dans `infos.js` (`actualites`), vraies nouvelles datées seulement.
+
+## Réception
+
+Base par défaut : `~/.maracana27/community.sqlite`, dates en UTC.
+
+```sql
+SELECT id, created_at, statut, pseudo, nationalite, club, poste, ovr FROM candidatures ORDER BY created_at DESC;
+SELECT id, created_at, statut, categorie, message FROM retours ORDER BY created_at DESC;
+```
+
+Le serveur recalcule la note et les statistiques (`identite.js`) et ne reçoit aucune image : `carte_png` est vide. Serveur de développement lancé, `node carte.mjs dossier` redessine les cartes. L’âge n’est plus demandé. La suppression après la durée annoncée est manuelle :
+
+```sql
+DELETE FROM candidatures WHERE created_at < datetime('now', '-12 months');
+```
+
+## Maintenance
+
+- `python catalog.py` : catalogue, écussons WebP de 256 px, terrains, drapeaux et devises traduites, depuis les données Godot. Un club sans écusson reçoit un écusson de secours (`couleurs.js`).
+- `python geo.py` : carte de Babi (`babi.json`) depuis les données OpenStreetMap du projet `Abidjan_OpenWorld`. Port-Bouët, la côte et les ponts sont tracés à la main.
+- `python clips.py` : vidéos, depuis `build/trailer/quartiers01/master.avi`.
+- `npm test` : formulaires, carte et serveur, sur une base temporaire.
+- `node check.mjs [adresse] [dossier]` : navigation en français et en anglais à 375, 768 et 1440 px, sur un serveur déjà lancé.
+
+Les tests utilisent Edge et playwright-core. Crédits obligatoires dans le pied de page : OpenStreetMap (ODbL), game-icons.net (CC BY 3.0).

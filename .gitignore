@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.sqlite*
+.env.local
+cartes/
+*.tmp.mjs
+/*.jpg
