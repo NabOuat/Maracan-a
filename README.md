@@ -10,6 +10,10 @@ Node.js 22.19 ou ultérieur (node:sqlite). Depuis `site/` : `npm ci`, puis `npm 
 
 Un hébergement de fichiers seuls marche aussi : sans `/api/etat`, les formulaires disparaissent.
 
+### Vercel
+
+Importer le dépôt : `vercel.json` contient tous les réglages. Les variables du tableau se remplissent dans *Settings → Environment Variables*, puis il faut relancer un déploiement. Vercel ne garde pas de fichier SQLite : les formulaires y restent masqués (`public/etat.json`). Sans `VITE_SITE_URL`, l’adresse de production de Vercel sert à l’image de partage.
+
 | Variable | Effet |
 | --- | --- |
 | `VITE_ITCH_URL`, `VITE_LITE_URL`, `VITE_APK_URL` | « Jouer » ouvre la version adaptée à l’appareil. Sans lien, le bouton mène à la carte de joueur. |
