@@ -11,7 +11,7 @@ function Page({id,titre,t,children}){
  return <dialog ref={ref} className="page" onClose={()=>{if(location.hash==='#'+id)history.replaceState(null,'',' ')}} onClick={e=>{if(e.target===ref.current)ref.current.close()}}><div><button aria-label={t('Fermer','Close')} onClick={()=>ref.current.close()}><X/></button><h2>{titre}</h2>{children}</div></dialog>
 }
 export function Pied({t,logo}){
- return <><footer><div>{logo}<small>{t('Version alpha · Clubs, joueurs et compétitions fictifs','Alpha version · Fictional clubs, players and competitions')}</small></div>
+ return <><footer role="contentinfo"><div>{logo}<small>{t('Version alpha · Clubs, joueurs et compétitions fictifs','Alpha version · Fictional clubs, players and competitions')}</small></div>
  <nav aria-label={t('Pied de page','Footer')}>{contact&&<a href={'mailto:'+contact}>Contact</a>}{confidentialite&&<a href="#confidentialite">{t('Confidentialité','Privacy')}</a>}<a href="#credits">{t('Crédits','Credits')}</a><a href="#accueil">{t('Haut de page','Back to top')} <ArrowUp size={16}/></a></nav></footer>
  <Page id="credits" titre={t('Crédits','Credits')} t={t}>
  <p>{t('Carte de Babi : données','Babi map: data')} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, {t('licence ODbL.','ODbL licence.')}</p>

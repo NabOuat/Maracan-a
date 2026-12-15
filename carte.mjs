@@ -11,8 +11,8 @@ try{
  const p=await browser.newPage();await p.goto(process.env.ADRESSE||'http://127.0.0.1:5189')
  for(const c of db.prepare('select id,pseudo name,ville city,nationalite nation,club,poste role,numero number,ovr,stats from candidatures').all()){
   const png=await p.evaluate(async c=>{
-   const {renderCard}=await import('/playerCard.js')
-   const b=await renderCard({...c,stats:JSON.parse(c.stats)})
+   const {renderCard,enPng}=await import('/playerCard.js')
+   const b=await enPng(await renderCard({...c,stats:JSON.parse(c.stats)}))
    return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)})
   },{...c})
   writeFileSync(join(dossier,c.id+'.png'),Buffer.from(png,'base64'));console.log(c.id,c.name)

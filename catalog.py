@@ -1,9 +1,11 @@
 from pathlib import Path
 import json,re,shutil
+from functools import cache
 from PIL import Image
 root=Path(__file__).resolve().parent
 data=root.parent/'data'
 assets=root.parent/'assets'
+@cache
 def asset(src,kind,key):
     dest=root/'public'/kind
     dest.mkdir(exist_ok=True)
@@ -11,6 +13,10 @@ def asset(src,kind,key):
         im=Image.open(src).convert('RGBA');im.thumbnail((256,256),Image.LANCZOS)
         im.save(dest/(key+'.webp'),quality=84,method=6)
         return '/badges/'+key+'.webp'
+    if src.exists() and kind=='fields':
+        im=Image.open(src).convert('RGB');im.thumbnail((960,960),Image.LANCZOS)
+        im.save(dest/(key+'.webp'),quality=74,method=6)
+        return '/fields/'+key+'.webp'
     if src.exists():
         shutil.copyfile(src,dest/(key+src.suffix))
         return '/'+kind+'/'+key+src.suffix

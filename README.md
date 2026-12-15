@@ -36,10 +36,12 @@ DELETE FROM candidatures WHERE created_at < datetime('now', '-12 months');
 
 ## Maintenance
 
-- `python catalog.py` : catalogue, écussons WebP de 256 px, terrains, drapeaux et devises traduites, depuis les données Godot. Un club sans écusson reçoit un écusson de secours (`couleurs.js`).
+- `python catalog.py` : catalogue, écussons WebP de 256 px, terrains WebP de 960 px, drapeaux et devises traduites, depuis les données Godot. Un club sans écusson reçoit un écusson de secours (`couleurs.js`).
+- `python polices.py` : polices WOFF2 réduites au latin (fonttools et brotli).
 - `python geo.py` : carte de Babi (`babi.json`) depuis les données OpenStreetMap du projet `Abidjan_OpenWorld`. Port-Bouët, la côte et les ponts sont tracés à la main.
 - `python clips.py` : vidéos, depuis `build/trailer/quartiers01/master.avi`.
 - `npm test` : formulaires, carte et serveur, sur une base temporaire.
+- `node mesure.mjs [passages] adresse [autre adresse]` : fluidité sur un téléphone lent simulé, en médianes. Deux adresses pour comparer deux versions.
 - `node check.mjs [adresse] [dossier]` : navigation en français et en anglais à 375, 768 et 1440 px, sur un serveur déjà lancé.
 
 Les tests utilisent Edge et playwright-core. Crédits obligatoires dans le pied de page : OpenStreetMap (ODbL), game-icons.net (CC BY 3.0).

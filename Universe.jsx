@@ -22,15 +22,15 @@ const modes=[
  ['entrainement','Entraînement','Training','Tirs, passes, centres, têtes : répète tes gestes.','Shots, passes, crosses, headers: practise your moves.']]
 export function Modes({t,en}){
  return <section id="modes"><div className="kicker">{t('Les modes','Game modes')}</div><h2>{t('Huit façons de jouer.','Eight ways to play.')}</h2>
- <div className="modes">{modes.map(([k,fr,an,texte,text])=><article key={k}><img loading="lazy" src={'/modes/'+k+'.webp'} alt="" width="800" height="450"/><h3>{en?an:fr}</h3><p>{en?text:texte}</p></article>)}</div></section>
+ <div className="modes">{modes.map(([k,fr,an,texte,text])=><article key={k}><img loading="lazy" src={'/modes/'+k+'.webp'} alt="" decoding="async" width="640" height="360"/><h3>{en?an:fr}</h3><p>{en?text:texte}</p></article>)}</div></section>
 }
-const photos=[['m_tacle.webp','Treichville × Koumassi'],['contact.jpg','Abobo × Adjamé'],['m_but.webp','Yopougon × Cocody'],['nuit.jpg','Marcory × Port-Bouët'],['m_passe.webp','Abobo × Adjamé'],['m_duel.webp','Yopougon × Cocody'],['m_penalty.webp','Marcory × Port-Bouët'],['volley.jpg','Marcory × Port-Bouët']]
+const photos=[['m_tacle.webp','Treichville × Koumassi'],['contact.webp','Abobo × Adjamé'],['m_but.webp','Yopougon × Cocody'],['nuit.webp','Marcory × Port-Bouët'],['m_passe.webp','Abobo × Adjamé'],['m_duel.webp','Yopougon × Cocody'],['m_penalty.webp','Marcory × Port-Bouët'],['volley.webp','Marcory × Port-Bouët']]
 export function Gallery({t}){
  const dialog=useRef()
  const [i,set]=useState(0)
  const [src,label]=photos[i]
  const step=n=>set(x=>(x+n+photos.length)%photos.length)
- return <><div className="shots">{photos.map(([key,name],j)=><button key={key} aria-label={t('Agrandir ','Enlarge ')+name+' '+(j+1)} onClick={()=>{set(j);dialog.current.showModal()}}><img loading="lazy" alt={name} src={'/'+key}/><ZoomIn size={19}/></button>)}</div>
+ return <><div className="shots">{photos.map(([key,name],j)=><button key={key} aria-label={t('Agrandir ','Enlarge ')+name+' '+(j+1)} onClick={()=>{set(j);dialog.current.showModal()}}><img loading="lazy" decoding="async" width="480" height="270" alt={name} src={'/vignettes/'+key}/><ZoomIn size={19}/></button>)}</div>
  <dialog className="gallery" ref={dialog} onKeyDown={e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}}><div><button aria-label={t('Fermer','Close')} onClick={()=>dialog.current.close()}><X/></button>
  <img loading="lazy" src={'/'+src} alt={label}/><div><button aria-label={t('Avant','Previous')} onClick={()=>step(-1)}><ArrowLeft/></button><span>{label}</span><a download href={'/'+src} aria-label={t('Télécharger','Download')}><Download/></a><button aria-label={t('Après','Next')} onClick={()=>step(1)}><ArrowRight/></button></div></div></dialog></>
 }

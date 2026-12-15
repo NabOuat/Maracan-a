@@ -1,0 +1,42 @@
+/* Champs et listes : boîte inclinée comme les boutons, ligne de terrain et ballon qui roule. */
+.champ{--fond:#191c27;--encre:var(--milk);--trait:#ffffff5c;display:grid;gap:8px;align-content:start;min-width:0}
+.champ.clair,.panneau.clair{--fond:#fffdf6;--encre:#16171c;--trait:#16171c66}
+.champ .nom{font-size:14px;font-weight:700;display:block}
+.boite{position:relative;isolation:isolate;display:flex;align-items:center;width:100%;min-height:64px;padding:0;color:var(--encre);container-type:inline-size;justify-content:start;text-align:left}
+.boite:before{content:'';position:absolute;inset:0 4px;background:var(--fond);transform:skewX(-6deg);z-index:-1;box-shadow:inset 0 0 0 1px var(--trait)}
+.champ .boite :is(input,textarea){background:none;border:0;outline:none;color:inherit;font-family:inherit;width:100%;padding:11px 20px 25px;font-size:17px;line-height:1.5;font-weight:600;border-radius:0}
+.champ textarea{display:block;resize:none;min-height:150px}
+.champ ::placeholder{color:inherit;opacity:.45}
+button.boite:hover{color:var(--encre)}button.boite:focus-visible{outline:none}
+.boite:after{content:'';position:absolute;inset:-4px 0;border:3px solid var(--accent,#ff681e);transform:skewX(-6deg) scale(.985);opacity:0;transition:opacity .16s,transform .22s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+.boite:focus-visible:after,.boite:has(:is(input,textarea):focus):after,.boite[aria-expanded=true]:after{opacity:1;transform:skewX(-6deg)}
+.ligne{position:absolute;left:16px;right:16px;bottom:8px;height:3px;background:var(--trait);pointer-events:none}
+.ligne i{position:absolute;inset:0;background:var(--accent,#ff681e);transform:scaleX(var(--p));transform-origin:left;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.ballon{width:18px;height:18px;flex:none}.ligne .ballon{width:16px;height:16px}
+.ligne .ballon{position:absolute;left:0;bottom:1px;transform:translateX(calc(var(--p)*(100cqw - 48px))) rotate(calc(var(--p)*1080deg));transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.valeur{display:flex;align-items:center;gap:12px;padding:4px 20px 18px;font-size:17px;font-weight:650;min-width:0;animation:montee .22s cubic-bezier(.2,.8,.2,1)}
+.valeur span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.valeur img{width:26px!important;height:26px!important}.valeur img,.panneau li img{width:28px;height:28px;object-fit:contain;flex:none}
+@keyframes montee{from{transform:translateY(9px);opacity:0}}
+.nombre .boite{padding:0 8px}.nombre .boite button{width:44px;height:44px;flex:none;margin-bottom:18px}.nombre .boite button:active{transform:scale(.82)}.nombre button{transition:transform .12s}
+.nombre .boite input{text-align:center;font:30px/1 Score;padding:6px 0 22px;appearance:textfield;-moz-appearance:textfield}.nombre input::-webkit-inner-spin-button{appearance:none;margin:0}
+/* Panneau : il bascule comme un tableau de remplacement. */
+.panneau{--fond:#191c27;--encre:var(--milk);--trait:#ffffff3d;position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;color:var(--encre);overflow:visible;transform-origin:50% 0;opacity:0;transform:perspective(900px) rotateX(-22deg) translateY(-8px);transition:transform .24s cubic-bezier(.2,1.2,.4,1),opacity .14s,overlay .24s allow-discrete,display .24s allow-discrete}
+.panneau:popover-open{display:flex;opacity:1;transform:none}
+@starting-style{.panneau:popover-open{opacity:0;transform:perspective(900px) rotateX(-22deg) translateY(-8px)}}
+.cadrePanneau{display:flex;flex-direction:column;width:100%;min-height:0;background:var(--fond);border-top:5px solid var(--accent,#ff681e);box-shadow:0 22px 50px #0009}
+.cadrePanneau>b{display:none}
+.chercher{display:flex!important;align-items:center;gap:10px!important;padding:0 16px;border-bottom:1px solid var(--trait);flex:none}.chercher input{font-family:inherit;background:none;border:0;outline:none;color:inherit;height:50px;padding:0;font-size:16px}
+.panneau ul{position:relative;list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;outline:none;scrollbar-width:thin;scrollbar-color:var(--accent,#ff681e) transparent}
+.panneau li{position:absolute;left:0;right:0;isolation:isolate;display:flex;align-items:center;gap:12px;height:46px;padding:4px 44px 4px 18px;font-size:16px;font-weight:600;cursor:pointer;overflow:hidden;contain:strict}
+.panneau li:before{content:'';position:absolute;inset:2px -10px;background:var(--accent,#ff681e);transform:translateX(-101%) skewX(-12deg);transition:transform .18s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.panneau li.actif{color:var(--surAccent,#16171c)}.panneau li.actif:before{transform:translateX(0) skewX(-12deg)}
+.panneau li .ballon{position:absolute;right:14px;animation:entrer .26s cubic-bezier(.2,.8,.2,1)}@keyframes entrer{from{transform:translateX(44px) rotate(220deg)}}
+.panneau li>svg:not(.ballon){margin-left:auto}
+.panneau .fond{position:static;contain:none;padding:0;pointer-events:none}.panneau .fond:before{display:none}.panneau .groupe,.panneau .rien{height:36px;cursor:default;font:20px Score;text-transform:uppercase;opacity:.7}.panneau .groupe:before{display:none}
+.case{appearance:none;width:28px!important;min-width:28px!important;height:28px!important;padding:0!important;border:2px solid #fff9!important;background:none;position:relative;cursor:pointer}
+.case:after{content:'';position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle,#16171c 28%,var(--milk) 32%);transform:translateY(-18px) scale(0) rotate(-180deg);transition:transform .28s cubic-bezier(.3,1.7,.5,1)}.case:checked{border-color:var(--accent,#ff681e)!important}.case:checked:after{transform:none}
+@media(max-width:760px){
+.panneau{inset:auto 0 0;width:100%;max-width:none;max-height:min(72dvh,560px);transform-origin:50% 100%;transform:translateY(100%);opacity:1;transition:transform .28s cubic-bezier(.2,.9,.3,1),overlay .28s allow-discrete,display .28s allow-discrete}
+@starting-style{.panneau:popover-open{opacity:1;transform:translateY(100%)}}
+.panneau::backdrop{background:#000a}.cadrePanneau>b{display:block;font:30px Score;text-transform:uppercase;padding:16px 18px 10px}.panneau li:not(.groupe,.fond){height:52px}.panneau ul{margin-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:760px){.studio .champ.ample{grid-column:1/-1}}

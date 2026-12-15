@@ -1,12 +1,19 @@
 // Serveur de production : le dossier dist et les deux formulaires. Node 22.19 ou plus récent.
 import {createServer} from 'node:http'
-import {createReadStream,statSync} from 'node:fs'
+import {createReadStream,statSync,readFileSync} from 'node:fs'
+import {brotliCompressSync,gzipSync,constants} from 'node:zlib'
 import {join,extname,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {inbox} from './inbox.mjs'
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.mp4':'video/mp4'}
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.mp4':'video/mp4'}
 export function serveur(dist=fileURLToPath(new URL('./dist',import.meta.url))){
- const api=inbox()
+ const api=inbox(),legers=new Map()
+ // Textes compressés une fois, gardés en mémoire.
+ function leger(file,info,mode){
+  const cle=mode+file+info.mtimeMs
+  if(!legers.has(cle)){const b=readFileSync(file);legers.set(cle,mode==='br'?brotliCompressSync(b,{params:{[constants.BROTLI_PARAM_QUALITY]:11}}):gzipSync(b,{level:9}))}
+  return legers.get(cle)
+ }
  const server=createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('X-Frame-Options','SAMEORIGIN')
@@ -23,6 +30,11 @@ export function serveur(dist=fileURLToPath(new URL('./dist',import.meta.url))){
    }catch{res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('Page introuvable')}
    const head={'Content-Type':types[extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Last-Modified':info.mtime.toUTCString(),
     'Cache-Control':req.url.startsWith('/assets/')?'public,max-age=31536000,immutable':extname(file)==='.html'?'no-cache':'public,max-age=86400'}
+   const accepte=req.headers['accept-encoding']||'',mode=/\bbr\b/.test(accepte)?'br':/\bgzip\b/.test(accepte)?'gzip':''
+   if(['.html','.js','.css','.json','.svg'].includes(extname(file))){
+    head.Vary='Accept-Encoding'
+    if(mode&&info.size>600){const b=leger(file,info,mode);res.writeHead(200,{...head,'Accept-Ranges':'none','Content-Encoding':mode,'Content-Length':b.length});return res.end(req.method==='HEAD'?undefined:b)}
+   }
    // Lecture par morceaux : nécessaire aux vidéos.
    const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'')
    let start=0,end=info.size-1

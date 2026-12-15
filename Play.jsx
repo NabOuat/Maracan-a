@@ -6,8 +6,11 @@ export function Badge(){
  return <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path fill="#355bff" d="M16 0H100L84 100H0Z"/><path stroke="white" strokeWidth="12" fill="none" d="M19 78L27 30L51 56L79 30L71 78"/><circle cx="51" cy="59" r="13" fill="white" stroke="#355bff" strokeWidth="4"/><path fill="#131321" d="M51 53l6 4-2 7h-8l-2-7Z"/></svg>
 }
 export function Hero({t,watch,blocked}){
- const loop=useRef()
-const [eco,mode]=useState(()=>{try{return localStorage.getItem('data-mode')==='eco'||!!navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)}catch{return false}})
+ const loop=useRef(),mobile=matchMedia('(max-width:760px)').matches
+ const [charge,arriver]=useState(false)
+ // La vidéo attend que la page soit prête : l'affiche tient l'écran.
+ useEffect(()=>{let a;const fini=()=>{a=setTimeout(()=>arriver(true),900)};if(document.readyState==='complete')fini();else addEventListener('load',fini,{once:true});return()=>{clearTimeout(a);removeEventListener('load',fini)}},[])
+ const [eco,mode]=useState(()=>{try{return localStorage.getItem('data-mode')==='eco'||!!navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)}catch{return false}})
  const [playing,play]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&!eco)
  function conserve(){const v=!eco;mode(v);play(!v);if(v)show(0);try{localStorage.setItem('data-mode',v?'eco':'auto')}catch{}}
  const [match,show]=useState(0)
@@ -15,14 +18,14 @@ const [eco,mode]=useState(()=>{try{return localStorage.getItem('data-mode')==='e
  useEffect(()=>{
   const el=loop.current
   const obs=new IntersectionObserver(([entry])=>{
-   if(entry.isIntersecting&&playing&&!blocked)el.play().catch(()=>play(false))
+   if(entry.isIntersecting&&playing&&!blocked&&charge)el.play().catch(()=>play(false))
    else el.pause()
   })
   obs.observe(el)
   return ()=>obs.disconnect()
- },[playing,blocked])
+ },[playing,blocked,charge])
  return <section id="accueil">
- <video ref={loop} className="backdrop" aria-hidden="true" poster="/affiche.jpg" src={eco?undefined:matchMedia('(max-width:760px)').matches?'/court-mobile.mp4':'/court.mp4'} muted loop playsInline preload="none" onTimeUpdate={e=>{const s=e.currentTarget.currentTime;if(!s)return;show(s<3.2?0:s<7.8?1:s<10.2?2:3)}}/>
+ <video ref={loop} className="backdrop" aria-hidden="true" poster={mobile?'/affiche-mobile.webp':'/affiche.webp'} src={eco?undefined:mobile?'/court-mobile.mp4':'/court.mp4'} muted loop playsInline preload="none" onTimeUpdate={e=>{const s=e.currentTarget.currentTime;if(!s)return;show(s<3.2?0:s<7.8?1:s<10.2?2:3)}}/>
  <div className="heroText">
  <div className="eyebrow"><i className="flag"/>{t('Abidjan, Côte d’Ivoire','Abidjan, Ivory Coast')}</div>
  <h1>{t('Défends ton','Defend your')}<br/><em>{t('quartier.','district.')}</em></h1>

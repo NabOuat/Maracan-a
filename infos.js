@@ -5,7 +5,7 @@ export const reseaux={telegram:env.VITE_TELEGRAM_URL,tiktok:env.VITE_TIKTOK_URL,
 // Page de confidentialité et candidatures : affichées quand le contact et la durée sont connus.
 export const contact=env.VITE_CONTACT||'',conservation=+env.VITE_CONSERVATION_MOIS||0
 export const confidentialite=!!contact&&conservation>0
-// Vraies nouvelles seulement : {date:'2026-12-15',titre:['Français','English'],texte:['…','…'],image:'/volley.jpg',lien:'#jouer'}
+// Vraies nouvelles seulement : {date:'2026-12-15',titre:['Français','English'],texte:['…','…'],image:'/volley.webp',lien:'#jouer'}
 export const actualites=[]
 // Version à ouvrir sur cet appareil. Rien sur iPhone tant que la version navigateur n'y a pas été essayée.
 export const appareil=/android/i.test(navigator.userAgent)?'android':(/iPad|iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':'pc'
