@@ -4,7 +4,7 @@
  "type": "module",
  "scripts": {
   "dev": "vite",
-  "build": "vite build",
+  "build": "node lite.mjs && vite build",
   "start": "node server.mjs",
   "test": "node test-vercel.mjs && node test-community.mjs"
  },

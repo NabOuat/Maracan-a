@@ -23,6 +23,16 @@ Importer le dépôt : `vercel.json` contient tous les réglages. Les variables d
 
 Les actualités se remplissent dans `infos.js` (`actualites`), vraies nouvelles datées seulement.
 
+## Version Lite
+
+« Navigateur » ouvre `/lite/index.html` (`lite.html`). Les fichiers du jeu (80 Mo) ne sont pas dans cette branche : `npm run build` les télécharge depuis la branche `lite` du dépôt public et vérifie leur empreinte (`lite.json`). Nouvelle version, depuis `site/` :
+
+1. Exporter « Web Lite » avec Godot, puis `node lite.mjs preparer`.
+2. Pousser `public/lite/v-…` sur la branche `lite`, seule, sans historique.
+3. Commiter `lite.json` et pousser le site.
+
+Trafic : 80 Mo par premier lancement, donc environ 1 200 joueurs par mois pour 100 Go.
+
 ## Réception
 
 Base par défaut : `~/.maracana27/community.sqlite`, dates en UTC.

@@ -29,7 +29,7 @@ export function serveur(dist=fileURLToPath(new URL('./dist',import.meta.url))){
     if(!info.isFile())throw Error()
    }catch{res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('Page introuvable')}
    const head={'Content-Type':types[extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Last-Modified':info.mtime.toUTCString(),
-    'Cache-Control':req.url.startsWith('/assets/')?'public,max-age=31536000,immutable':extname(file)==='.html'?'no-cache':'public,max-age=86400'}
+    'Cache-Control':/^\/(assets|lite\/v-[^/]+)\//.test(req.url)?'public,max-age=31536000,immutable':extname(file)==='.html'?'no-cache':'public,max-age=86400'}
    const accepte=req.headers['accept-encoding']||'',mode=/\bbr\b/.test(accepte)?'br':/\bgzip\b/.test(accepte)?'gzip':''
    if(['.html','.js','.css','.json','.svg'].includes(extname(file))){
     head.Vary='Accept-Encoding'

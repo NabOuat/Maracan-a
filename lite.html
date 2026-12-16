@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Maracan’a ’27 · Version Lite</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face{font-family:Outfit;src:url(/outfit.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+@font-face{font-family:Score;src:url(/score.woff2) format('woff2');font-display:swap}
+html,body{margin:0;height:100%;background:#090a10;color:#fff;font-family:Outfit,system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;outline:0}
+#entree{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:14px;padding:max(28px,6vh) max(24px,6vw);background:linear-gradient(90deg,#090a10f2 20%,#090a1066),url(/affiche.webp) center/cover}
+#retour{position:absolute;top:max(20px,3vh);left:max(24px,6vw);color:#fff;font-weight:600;text-decoration:none;padding:12px 0}
+h1{margin:0;font:clamp(44px,8vw,120px)/.95 Score;letter-spacing:-.03em;text-transform:uppercase}
+p{margin:0;max-width:52ch;line-height:1.45;color:#dfe2ee}
+#lancer{border:0;background:#ff681e;color:#100e0d;font:800 17px Outfit,system-ui,sans-serif;padding:0 28px;min-height:56px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);cursor:pointer}
+#lancer:hover{background:#ff8445}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#attente{width:min(440px,100%);display:none}
+#attente progress{width:100%;height:10px;accent-color:#ff681e}
+#etat{display:block;margin-bottom:8px;font-weight:600}
+#erreur{display:none;color:#ffb4bf;font-weight:600}
+[hidden]{display:none!important}
+</style>
+<script>/*CORRECTIF*/</script>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<main id="entree">
+<a id="retour" href="/#jouer" data-en="← Back to the site">← Retour au site</a>
+<h1 data-en="Quick match,<br>right here.">Match rapide,<br>tout de suite.</h1>
+<p data-en="8 Abidjan clubs, 4 pitches and training. Nothing to install.">8 clubs d’Abidjan, 4 terrains et l’entraînement. Rien à installer.</p>
+<p id="telephone" hidden data-en="On a phone, this version is still being tested. A computer is recommended.">Sur téléphone, cette version est encore à l’essai. Ordinateur conseillé.</p>
+<button id="lancer"></button>
+<div id="attente"><span id="etat" role="status"></span><progress id="barre" max="100"></progress></div>
+<p id="erreur" role="alert"></p>
+<noscript>JavaScript est nécessaire pour jouer.</noscript>
+</main>
+<script src="__MOTEUR__" defer></script>
+<script>
+(()=>{
+ const D=/*DONNEES*/null,$=id=>document.getElementById(id)
+ let anglais=false
+ try{anglais=localStorage.getItem('langue')==='en'}catch{}
+ const t=(fr,en)=>anglais?en:fr
+ if(anglais){document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(e=>{e.innerHTML=e.dataset.en})}
+ const telephone=matchMedia('(pointer:coarse)').matches
+ $('telephone').hidden=!telephone
+ $('lancer').textContent=t('Lancer le jeu','Start the game')+' · '+D.poids+t(' Mo',' MB')
+ function rate(texte,detail){if(detail)console.error(detail);$('attente').style.display='none';$('erreur').style.display='block';$('erreur').textContent=texte;$('lancer').style.display='';$('lancer').textContent=t('Réessayer','Try again');$('lancer').onclick=()=>location.reload()}
+ // Données du jeu : morceaux compressés, téléchargés à la suite et rendus au moteur comme un seul fichier.
+ const aller=window.fetch.bind(window)
+ async function morceau(url){for(let i=0;;i++){try{const r=await aller(url);if(!r.ok)throw Error(url+' '+r.status);return r}catch(e){if(i===2)throw e;await new Promise(f=>setTimeout(f,1500*(i+1)))}}}
+ window.fetch=(url,options)=>{
+  const liste=D.morceaux[new URL(url.url||url,location.href).pathname]
+  if(!liste)return aller(url,options)
+  const z=new DecompressionStream('gzip')
+  ;(async()=>{for(const m of liste)await (await morceau(m)).body.pipeTo(z.writable,{preventClose:true});await z.writable.close()})().catch(e=>{z.writable.abort(e).catch(()=>{})})
+  return Promise.resolve(new Response(z.readable,{headers:{'Content-Type':String(url).endsWith('.wasm')?'application/wasm':'application/octet-stream'}}))
+ }
+ $('lancer').onclick=()=>{
+  if(typeof Engine==='undefined'||!window.DecompressionStream||Engine.getMissingFeatures({threads:false}).length)return rate(t('Ce navigateur est trop ancien pour le jeu. Mets-le à jour ou essaie Chrome, Edge ou Firefox.','This browser is too old for the game. Update it, or try Chrome, Edge or Firefox.'))
+  if(telephone)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})
+  $('lancer').style.display='none';$('attente').style.display='block';$('etat').textContent=t('Téléchargement…','Downloading…')
+  new Engine(D.config).startGame({onProgress(fait,total){
+   if(!total)return
+   const n=Math.min(100,Math.round(fait/total*100));$('barre').value=n
+   $('etat').textContent=n<100?t('Téléchargement… ','Downloading… ')+n+' %':t('Préparation du terrain…','Preparing the pitch…')
+  }}).then(()=>{$('entree').remove();$('canvas').focus()},e=>rate(t('Le jeu n’a pas pu se charger. Vérifie ta connexion.','The game could not load. Check your connection.'),e))
+ }
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+ "version": "v-c5be5725a1",
+ "poids": 80034613,
+ "fichiers": {
+  "index.js": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
+  "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+  "index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+  "index.pck.0.bin": "4406bd6c161920eb89d312a4e8ee7698c8ed080bff196b410ac9adfef4250286",
+  "index.pck.1.bin": "ad2a1219c91641df2206e7c4305cc3b9285a99069f4b4a7f3e32d49300b16810",
+  "index.wasm.0.bin": "9ed85643181ce4cb0434d8f69c1691df1c8f206852578a94d360d01078d97031"
+ },
+ "morceaux": {
+  "index.pck": [
+   "index.pck.0.bin",
+   "index.pck.1.bin"
+  ],
+  "index.wasm": [
+   "index.wasm.0.bin"
+  ]
+ },
+ "config": {
+  "args": [],
+  "canvasResizePolicy": 2,
+  "emscriptenPoolSize": 8,
+  "ensureCrossOriginIsolationHeaders": true,
+  "executable": "index",
+  "experimentalVK": false,
+  "fileSizes": {
+   "index.pck": 94937404,
+   "index.wasm": 39514754
+  },
+  "focusCanvas": true,
+  "gdextensionLibs": [],
+  "godotPoolSize": 4
+ },
+ "correctif": "// Deux lenteurs de Godot sous WebGL, à chaque image (docs/version_lite.md) :\n// 1. SCISSOR_TEST redemandé à la carte graphique, qui doit finir tout le rendu avant de répondre : réponse mémorisée ;\n// 2. rendu 3D réduit : la profondeur est agrandie aussi, alors que l'interface ne s'en sert pas : copie ignorée.\n(() => {\n\tconst P = WebGL2RenderingContext.prototype, S = 0xC11, PROFONDEUR = 0x500;\n\tconst { getParameter, enable, disable, blitFramebuffer } = P;\n\tP.enable = function (c) { if (c === S) this._decoupe = true; enable.call(this, c); };\n\tP.disable = function (c) { if (c === S) this._decoupe = false; disable.call(this, c); };\n\tP.getParameter = function (p) { return p === S ? this._decoupe === true : getParameter.call(this, p); };\n\tP.blitFramebuffer = function (a, b, c, d, e, f, g, h, masque, filtre) {\n\t\tif (c - a !== g - e || d - b !== h - f) masque &= ~PROFONDEUR;\n\t\tif (masque) blitFramebuffer.call(this, a, b, c, d, e, f, g, h, masque, filtre);\n\t};\n})();\n"
+}
